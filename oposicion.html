@@ -1115,6 +1115,16 @@ body { padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
 }
 .tema2-cab .pill-critica, .hero-sup .pill-critica { margin-left:6px; }
 .hero-tema .pill-critica { margin:0 0 8px; }
+/* ---- Pill «Posible cambio» (petición del usuario, 30-11-2026) ---------------- */
+.pill-cambio {
+  display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:var(--r-pill);
+  background:#b45309; color:#fff; font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  line-height:1.5; white-space:nowrap; vertical-align:middle; cursor:help;
+}
+.tema2-cab .pill-cambio { margin-left:6px; }
+.cambio-leg ul { margin:6px 0 0; padding-left:18px; }
+.cambio-leg li { margin:4px 0; }
+.cambio-leg .ficha-v small { color:var(--muted, #64748b); }
 
 /* ---- Cronómetro (esquina inferior izquierda, discreto) ------------------------
    Cerrado es un botón pequeño y tenue (si corre, solo un punto rojo); se abre al tocarlo y se cierra al tocar fuera.
@@ -2187,7 +2197,7 @@ function semaforo(t) {
    publicados en el mismo dominio (github.io comparte origen entre repos).
    ====================================================================== */
 const KEY_AJUSTES_V1 = "gestion_hub_ajustes_v1";   // progreso antiguo (por posición); se migra
-const BUILD_ID = "434";   // = CACHE_NAME de sw.js (súbelos juntos); se ve al pie del inicio para saber qué versión está cargada
+const BUILD_ID = "435";   // = CACHE_NAME de sw.js (súbelos juntos); se ve al pie del inicio para saber qué versión está cargada
 const KEY_PROG    = "gestion_hub_progreso_v2:";     // + uid | "local"
 const KEY_PEND    = "gestion_hub_pendientes_v1";    // { temas:{id:1}, prog:{"uid|clave":1} }
 const KEY_BORR    = "gestion_hub_borrados_v1";      // { id: ms } temas quitados, hasta subirlos
@@ -3393,7 +3403,7 @@ function tarjetaTema0(p) {
   }
   const t = estado.temas[p.id];
   const cab = `
-      <div class="tema2-cab"><span class="tema2-k">Tema ${p.num}</span>${pillCritica(p.id)}${p.m ? `<span class="tema2-mod" title="Módulo de la academia">${esc(p.m)}</span>` : ""}</div>
+      <div class="tema2-cab"><span class="tema2-k">Tema ${p.num}</span>${pillCritica(p.id)}${pillCambio(p.id)}${p.m ? `<span class="tema2-mod" title="Módulo de la academia">${esc(p.m)}</span>` : ""}</div>
       <div class="tema2-num">${String(p.num).padStart(2, "0")}</div>
       <div class="tema2-tit">${esc(p.s)}</div>
       <div class="tema2-epi" title="${esc(p.l)}">${esc(p.c)} · ${esc(p.l)}</div>${Object.keys(FUSION).filter(k => FUSION[k] === p.id).length ? `<div class="tema2-fus">Incluye ${Object.keys(FUSION).filter(k => FUSION[k] === p.id).map(k => esc(TEMA_POR_ID[k].c)).join(" y ")}</div>` : ""}`;
@@ -3435,12 +3445,12 @@ function renderTema(id) {
     <h1 class="titulo-grande">${esc(p.c)}. ${esc(p.e)}</h1>
     <blockquote class="epi-oficial"><span>Epígrafe oficial · ${esc(PROGRAMA_REF)}, anexo VII</span>${esc(epigrafeDe(p))}</blockquote>
     <div class="tags" style="margin:4px 0 20px">
-      ${pillCritica(id)}${tagVigencia(p)}${tagFuente(p)}${tagTac(p)}
+      ${pillCritica(id)}${pillCambio(id)}${tagVigencia(p)}${tagFuente(p)}${tagTac(p)}
       ${sem === "verde" ? '<span class="tag ok" title="Solo BOE y estable: se puede preparar ya, de una vez">● Tema verde</span>' : ""}
       ${sem === "ambar" ? '<span class="tag warn" title="Solo BOE pero con cambios previsibles: dejar para la vuelta de revisión">● Tema ámbar</span>' : ""}
     </div>
 
-    <div class="ficha">
+    <div class="ficha">${fichaCambio(id)}
       <section class="card nota-destacada ancho">
         <div class="ficha-k">🎯 Nota de preparación · lo preguntable</div>
         <div class="ficha-v">${enlazar(p.p)}</div>
@@ -5979,6 +5989,51 @@ const FILA_GENERAL = "G";         // estudio sin tema (supuestos, tests, repasos
 /** Temas con recuadro rojo en el «orden sugerido»: importancia crítica de cara al supuesto. */
 const CRITICOS = new Set(["B5T05", "B6T02", "B6T03", "B4T05", "B4T06", "B4T11", "B4T12", "B5T02", "B6T05", "B4T10"]);
 const pillCritica = id => CRITICOS.has(id) ? `<span class="pill-critica" title="Tema decisivo de cara al supuesto práctico">IMPORTANCIA CRÍTICA</span>` : "";
+
+/* «Posible cambio» (petición del usuario, 30-11-2026): temas en los que el programa electoral del partido
+   que ganó las elecciones generales del 29-11-2026 (PP, «Reconstrucción Nacional») anuncia una reforma de
+   la norma o del órgano que se estudia. Es una ALERTA para vigilar el BOE, no un cambio hecho: la ley que
+   cuenta es la vigente el día del examen. Fuente: el PDF del programa (pp. 12-40, medidas 1-142, leídas
+   literalmente); su sección 4 (pp. 41-55: vivienda, empleo, impuestos, sanidad, energía, exterior) no se
+   pudo leer, ni se ha revisado el programa de otros partidos. Revisar cuando haya Gobierno y leyes en el BOE. */
+const CAMBIO_FUENTE = "Programa electoral del PP para las elecciones generales del 29-11-2026, «Reconstrucción Nacional» (pp.es)";
+const CAMBIO_LEG = {
+  B1T03: ["Reforma de la LOTC y de la legislación procesal para delimitar los amparos que se admiten; recurso previo de inconstitucionalidad ampliado a leyes orgánicas; requisitos e incompatibilidades de los magistrados (medidas 67 a 69, pp. 26-27)."],
+  B1T05: ["Reforma de los Reglamentos del Congreso y del Senado (medidas 87 y 127, pp. 29 y 38).", "Reforma del suplicatorio y de los aforamientos (medida 61, p. 25)."],
+  B1T06: ["Consejo de Estado: nuevos requisitos para nombrar a su presidente y dictamen de todos los anteproyectos de ley orgánica (medida 79, p. 28).", "Procedimiento formal de transición entre Gobiernos (medida 63, pp. 25-26); menos ministerios (medida 1, p. 12)."],
+  B1T07: ["CGPJ: los jueces eligen a los doce vocales judiciales (medida 72, pp. 27-28).", "Reforma de la LOPJ (medida 73, p. 28) y de la organización judicial: tribunales de instancia, oficina judicial, Audiencia Nacional (medidas 33-34, pp. 17-18)."],
+  B1T08: ["Menos ministerios y altos cargos; fusión de organismos duplicados (medidas 1 y 3, pp. 12-13)."],
+  B1T09: ["Fusión de organismos duplicados y fecha de caducidad para cada organismo nuevo; venta de participaciones empresariales del Estado (medida 3, p. 13).", "Marco común de gobernanza de los reguladores (Banco de España, CNMC, CNMV, AIReF, AEPD) (medida 81, p. 29); reforma del CIS, RTVE y EFE (medidas 75-78, p. 28)."],
+  B1T10: ["Nuevo modelo de financiación autonómica (medidas 100-102, p. 33).", "Requisitos comunes fijados por ley, sector a sector, de acuerdo con las CCAA (medida 94, pp. 32-33)."],
+  B1T11: ["Nuevo sistema de financiación local y Estatuto de los Pequeños Municipios (medidas 103-105, p. 34)."],
+  B3T01: ["Decreto de simplificación; por cada norma nueva, suprimir tres; reducir cargas administrativas (medidas 7, 8 y 11, p. 14).", "Las leyes explicarán su coste y las ineficaces se corregirán o derogarán (medida 87, p. 29)."],
+  B3T02: ["Reducción del déficit estructural y de la deuda; más competencias de la AIReF (medidas 4 y 107, pp. 13 y 35).", "Unidad de mercado: requisitos comunes por ley (medida 94, pp. 32-33). La parte de impuestos del programa (sección 4.4) no se ha podido leer."],
+  B3T03: ["Reforma de la Ley de Montes (medida 48, p. 20) y Pacto Nacional del Agua (medida 126, p. 38)."],
+  B3T04: ["«Blindar legalmente» la caja única de la Seguridad Social (medida 18, p. 15).", "Pensiones revalorizadas con el IPC y «reconstruir» el Pacto de Toledo (medida 108, p. 35); el Estado cotizará por quien deje de trabajar para cuidar a un familiar dependiente (medida 114, p. 36)."],
+  B3T05: ["Sanciones más duras por contratos simulados, con la Inspección de Trabajo y Seguridad Social (medida 39, pp. 18-19). La parte de empleo del programa (sección 4.3) no se ha podido leer."],
+  B3T06: ["Reforma de la Ley de Extranjería: rechazo en frontera, prohibición de las «regularizaciones masivas e indiscriminadas», arraigo excepcional, menores (medidas 36, 42 y 46, pp. 18-20).", "Visados por puntos y cupos; retornos; autoridad única de política migratoria; asilo con el Pacto Europeo (medidas 35 y 37-45, pp. 18-20)."],
+  B3T07: ["El Consejo de Transparencia pasa a ser una Autoridad Independiente de Transparencia y Buen Gobierno (medida 85, pp. 28-29).", "Registro público y obligatorio de lobbies (medida 90, p. 30)."],
+  B3T08: ["Marco común de gobernanza de los reguladores, entre ellos la AEPD (medida 81, p. 29). No anuncia cambios en la LOPDGDD."],
+  B3T09: ["Revisión de la «Ley Trans»: eliminar la libre autodeterminación registral del sexo (medida 115, p. 36).", "Violencia de género: dispositivos de alejamiento en Interior y servicios en VioGen (medida 28, p. 17). Dependencia: Pacto de Estado con un 50 % de aportación estatal (medida 114, p. 36)."],
+  B4T01: ["Decreto-ley solo para situaciones extraordinarias (medida 88, p. 29); las leyes explicarán su coste (medida 87, p. 29)."],
+  B4T05: ["Trazabilidad digital única de contratos y subvenciones (medida 84, p. 29); simplificar la contratación de defensa (medida 55, p. 22)."],
+  B4T07: ["Subvenciones: ninguna se prorrogará sin demostrar resultados; ayudas por procesos competitivos (medida 12, p. 14).", "Ampliar la declaración responsable en actividades de bajo riesgo (medida 8, p. 14)."],
+  B4T09: ["Revisión y venta de participaciones empresariales del Estado sin interés público (medida 3, p. 13)."],
+  B4T11: ["Ampliar el silencio positivo, la declaración responsable y la subsanación de errores (medida 8, p. 14); informes no vinculantes que no paralicen los expedientes (medida 11, p. 14)."],
+  B4T14: ["Automatizar procedimientos «con inteligencia artificial y con supervisión humana en toda decisión que afecte a derechos» (medida 10, p. 14)."],
+  B6T01: ["Más competencias de la AIReF y objetivos de deuda conforme a las reglas europeas (medidas 4 y 81, pp. 13 y 29)."],
+  B6T02: ["Revisión anual de los programas de gasto antes de aprobar el presupuesto (medida 5, p. 13).", "Una segunda prórroga presupuestaria consecutiva provocaría la disolución de las Cortes (medida 65, p. 26)."],
+  B6T04: ["Tribunal de Cuentas: acceso en tiempo real a los datos de contratación, subvenciones y financiación política (medida 80, p. 29)."],
+  B6T07: ["Reforma de la Ley de Residuos para que los ayuntamientos decidan sobre la tasa (medida 103, p. 34); plazos de devolución de impuestos más cortos (medida 11, p. 14). La parte de impuestos (sección 4.4) no se ha podido leer."]
+};
+const pillCambio = id => CAMBIO_LEG[id] ? `<span class="pill-cambio" title="Posible cambio normativo: ${esc(CAMBIO_LEG[id].join(" "))}">⚠ Posible cambio</span>` : "";
+const fichaCambio = id => CAMBIO_LEG[id] ? `
+      <section class="card cambio-leg ancho">
+        <div class="ficha-k">⚠ Posible cambio normativo · vigilar el BOE</div>
+        <div class="ficha-v">El programa del partido que ganó las elecciones del 29-11-2026 anuncia cambios en lo que se estudia en este tema. Es una alerta: hasta que se publique en el BOE, se estudia la norma vigente.
+          <ul>${CAMBIO_LEG[id].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+          <small>Fuente: ${esc(CAMBIO_FUENTE)}. Leídas las medidas 1 a 142 (pp. 12-40); la sección 4 (pp. 41-55) no se pudo leer.</small></div>
+      </section>` : "";
 
 /** Código corto de una fila: «IV.5–6». */
 function codigoFila(f) {

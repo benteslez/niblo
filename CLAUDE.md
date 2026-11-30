@@ -379,6 +379,11 @@ Basado en el módulo M100 «Guía de estudio del temario. El sistema» (PDF y v�
 - Los apuntes de los generadores siguen citando la numeración de 2025 **dentro** de cada tema (bloques); las remisiones a otros
   temas («tema IV.N») las reescribe `adaptar`. Prueba: `herramientas/oposicion/pruebas/programa2026.js`.
 
+## Etiqueta «⚠ Posible cambio» (petición del usuario, 30-11-2026)
+
+- Pill naranja en las tarjetas de los temas y tarjeta «Posible cambio normativo · vigilar el BOE» en la ficha (`CAMBIO_LEG`, `pillCambio`, `fichaCambio` en `oposicion.html`) para los temas cuya normativa el **programa electoral del PP** («Reconstrucción Nacional», elecciones generales del 29-11-2026) anuncia cambiar; cada tema lista las medidas con su número. Es una alerta, no contenido: se sigue estudiando la norma vigente.
+- Lectura **parcial**: medidas 1 a 142 (pp. 12-40); la sección 4 (pp. 41-55) y el programa de Vox no se revisaron. Revisar la lista cuando haya Gobierno (investidura) y, sobre todo, cuando se publiquen las leyes en el BOE (entonces se actualizan los apuntes y se quita la etiqueta del tema).
+
 ## Temas encendidos y apagados
 
 - Cada tema está **encendido** (tarjeta en color) o **apagado** (tarjeta en gris, con la etiqueta «⏻ Apagado») en las tarjetas de los bloques; sirve para saber cuáles se han completado (petición del usuario). El usuario lo cambia con el botón de la parte de arriba de **Progreso** (herramienta del lector del tema); se guarda como `TON:<id>` en `prog.mapa` y se sincroniza.
