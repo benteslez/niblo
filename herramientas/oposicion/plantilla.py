@@ -134,8 +134,10 @@ def examen(cod, n, porque, apoyo):
 class Tema:
     def __init__(self, id, subtitulo, etiquetas):
         self.id = id; self.S = []; self.Q = []; self.FC = []; self.G = []; self.H = []
-        prog = _programa()[id]
-        self.meta = {"id": id, "group": id[:2], "number": int(id[3:]), "codigo": prog["c"], "title": prog["e"],
+        # B4T02 (la ley) ya no es un tema del programa de 2026: es parte de IV.1 (B4T01). Su generador
+        # se mantiene y temas/B4T01_fusion.py une su salida a la de B4T01.
+        prog = _programa().get(id) or _programa()[PARTE_DE[id]]
+        self.meta = {"id": id, "group": id[:2], "number": int(prog["c"].split(".")[1]), "codigo": prog["c"], "title": prog["e"],
                      "subtitle": subtitulo, "etiquetas": etiquetas}
 
     def ap(self, id, title, body, nivel=1):
@@ -315,6 +317,15 @@ class Tema:
         self._marcas_examen()
         sello = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
         data = dict(self.meta, sections=self.S, glossary=self.G, timeline=self.H, flashcards=self.FC, questions=self.Q, cargado=sello)
+        # Programa de 2026 (BOE-A-2026-24839): epígrafe, números de tema y, en IV.1, la antigua IV.2 dentro.
+        import programa2026 as P26
+        P26.adaptar(data, _programa())
+        if self.id in P26.PARTE_DE:   # parte de otro tema: se guarda aparte y la publica el tema que la contiene
+            dp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "partes"); os.makedirs(dp, exist_ok=True)
+            open(os.path.join(dp, self.id + ".json"), "w", encoding="utf-8").write(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+            print(self.id, "· parte de", P26.PARTE_DE[self.id], "guardada en partes/; publica", P26.PARTE_DE[self.id], file=sys.stderr); return
+        for pid in P26.PARTES.get(self.id, []):
+            data = P26.fusionar(data, json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "partes", pid + ".json"), encoding="utf-8")))
         out = {"_format": "gestion_hub_config", "_version": 2, "_exportedAt": sello, "ajustes": None, "temas": {self.id: data}}
         # NIBLO_SALIDA=<carpeta>: prueba sin tocar temas/ ni el índice (auditorías en paralelo).
         if os.environ.get("NIBLO_SALIDA"):
@@ -330,6 +341,7 @@ class Tema:
               "· glosario", len(self.G), "· hitos", len(self.H), "· literales", sum(s["body"].count("\n> **") + s["body"].startswith("> **") for s in self.S), file=sys.stderr)
 
 
+PARTE_DE = {"B4T02": "B4T01"}   # generadores de 2025 cuyo contenido va dentro de otro tema en 2026
 _PROG = None
 def _programa():
     """TEMAS_PROGRAMA + EPIGRAFES de oposicion.html → {id: {c, e, l}}."""
@@ -338,6 +350,6 @@ def _programa():
         import subprocess
         js = r"""const fs=require('fs');const s=fs.readFileSync(process.argv[1],'utf8');
 const grab=n=>{const i=s.indexOf('const '+n+' = ');const st=s.indexOf('{',i);let d=0,j=st;for(let k=st;k<s.length;k++){if(s[k]==='{')d++;if(s[k]==='}'){d--;if(!d){j=k+1;break;}}}return eval('('+s.slice(st,j)+')');};
-const TP=grab('TEMAS_PROGRAMA'),EP=grab('EPIGRAFES');const out={};for(const b in TP)TP[b].forEach((t,k)=>{out[b+'T'+String(k+1).padStart(2,'0')]={c:t.c,e:t.e,l:EP[t.c]};});console.log(JSON.stringify(out));"""
+const TP=grab('TEMAS_PROGRAMA'),EP=grab('EPIGRAFES');const out={};for(const b in TP)TP[b].forEach((t,k)=>{out[t.id||b+'T'+String(k+1).padStart(2,'0')]={c:t.c,e:t.e,l:EP[t.c]};});console.log(JSON.stringify(out));"""
         _PROG = json.loads(subprocess.run(["node", "-e", js, os.path.join(RAIZ, "oposicion.html")], capture_output=True, text=True, check=True).stdout)
     return _PROG

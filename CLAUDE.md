@@ -183,8 +183,8 @@ Modelo: tema I.2. Se aplica igual en todos los temas para que se estudien del mi
   (dominios permitidos: `eur-lex.europa.eu` y `*.token.awswaf.com`). Esos
   bloques llevan `f: "CELEX:…"` y se muestran con la etiqueta **DOUE** (no BOE).
 - Modo **Examen oficial**: condiciones vigentes del primer ejercicio
-  (BOE-A-2025-26262): turno libre, 100 preguntas, 90 minutos y −1/3 (anexo VII,
-  2.1.1); promoción interna, 100, 90 y −1/4 (anexo VIII, 3.1.1); extraordinaria,
+  (convocatoria de 2026, BOE-A-2026-24839; antes, BOE-A-2025-26262 con 90 minutos): turno libre, 100 preguntas,
+  **100 minutos** y −1/3 (anexo VII, 2.1.1); promoción interna, 100, 100 y −1/4 (anexo VIII, 3.1.1); extraordinaria,
   las del turno libre, porque es su «llamamiento extraordinario» (base 8.7) y no
   tiene condiciones propias (decisión del usuario, 4-10-2026). Los blancos no
   penalizan. La calificación oficial (0-50) depende del mínimo que fije la
@@ -358,10 +358,31 @@ Basado en el módulo M100 «Guía de estudio del temario. El sistema» (PDF y v�
 - `gace_marcas.py DIR_TXT DIR_LITS [--aplicar]`: una marca solo si (a) el enunciado cita «artículo N» y una norma que está en `boe/` (se ubica en el tema que cita ese artículo literal), o (b) sin cita, la respuesta correcta está casi entera (≥ 80-90 % de sus palabras clave) en un artículo ya citado en los apuntes, con ventaja clara (se excluyen preámbulos, sentencias, planes y órdenes contables). **Normas derogadas o no incluidas en `boe/` (p. ej. la Ley 30/1992) no se marcan.** Es heurístico: revisar a mano las marcas dudosas. `DIR_LITS` = volcados `NIBLO_LITS=<fichero>` de cada generador.
 - Nota técnica: `plantilla.py` recorta `sys.argv`; los scripts que lo importen deben guardar `ARGV = sys.argv[:]` antes.
 
+## Programa de la convocatoria de 2026 (petición del usuario, 30-11-2026)
+
+- El programa del hub es el del **anexo VII de BOE-A-2026-24839** (`PROGRAMA_REF`, `EPIGRAFES` literales). Frente al de 2025
+  (BOE-A-2025-26262): III.1 pierde «La Administración electrónica. Acceso electrónico de los ciudadanos a los servicios públicos»;
+  **IV.1 = antiguos IV.1 + IV.2**; los antiguos IV.3-IV.12 pasan a **IV.2-IV.11**; **IV.12 es nuevo** (administración electrónica
+  y «Asistentes de inteligencia artificial en el puesto de trabajo. Uso responsable y riesgos»); IV.13 igual. El resto, idéntico
+  (salvo mayúsculas y el nombre del IV Convenio colectivo único en V.7).
+- **Los ids NO siguen la numeración en el bloque IV** (el progreso, los resaltados, los registros del plan y los archivos van por id):
+  `TEMAS_PROGRAMA` lleva `id` fijo: IV.1 = B4T01, IV.2-IV.11 = B4T03-B4T12, **IV.12 = B4T14**, IV.13 = B4T13. Nunca construir un id
+  con la posición (`ID_POR_CODIGO`, `porPrograma`/`ORDEN_TEMA` para ordenar; `tema_id` en `marcas_examen.py`).
+- **B4T02 (la ley) vive dentro de B4T01** como bloques IV a VII (apartados con prefijo `L`, mapa y cierre propios). Su generador sigue:
+  `Tema.publicar()` llama a `programa2026.py` (`adaptar`: epígrafe y número del tema 2026 y remisiones «tema IV.N»; idempotente con
+  `programa: "2026"`), guarda B4T02 en `herramientas/oposicion/partes/B4T02.json` y lo une a B4T01 al publicar B4T01 (`fusionar`).
+  Para regenerar IV.1: primero `temas/B4T02.py`, luego `temas/B4T01.py`. `indice.json` → `retirados: ["B4T02"]`. En la app,
+  `migrarPartes` copia a B4T01 el progreso guardado con claves `B4T02:*` (gana la marca más reciente).
+- Plan de estudio: la plantilla del módulo M100 no tiene el tema nuevo; va en su propia fila («12. Administración electrónica.
+  Asistentes de IA», sin barras) y en el orden sugerido en «Nuevo 2026». Las filas del bloque IV conservan su id (y sus tiempos).
+- Tests reales: etiquetas del bloque IV renumeradas; P102, P103 y X102 (RD 203/2021) pasan de III.1 a IV.12.
+- Los apuntes de los generadores siguen citando la numeración de 2025 **dentro** de cada tema (bloques); las remisiones a otros
+  temas («tema IV.N») las reescribe `adaptar`. Prueba: `herramientas/oposicion/pruebas/programa2026.js`.
+
 ## Temas encendidos y apagados
 
 - Cada tema está **encendido** (tarjeta en color) o **apagado** (tarjeta en gris, con la etiqueta «⏻ Apagado») en las tarjetas de los bloques; sirve para saber cuáles se han completado (petición del usuario). El usuario lo cambia con el botón de la parte de arriba de **Progreso** (herramienta del lector del tema); se guarda como `TON:<id>` en `prog.mapa` y se sincroniza.
-- **Estado por defecto** (lo que pide el usuario que se encienda o apague «en bloque»): `temas/indice.json` → `apagados` (lista de ids) y `apagadosSello` (ISO). Para encender o apagar temas a petición: editar `apagados` **y poner un `apagadosSello` nuevo** (así se descartan los interruptores del usuario anteriores a ese sello y el cambio llega a todos sus dispositivos); no tocar el sello de los temas. Hoy: todos apagados salvo B1T01, B1T02, B1T03 (I.1 a I.3) y B2T01 (II.1) (5-10-2026). `temaEncendido`, `alternarTema`, `tarjetaTema` en `oposicion.html`.
+- **Estado por defecto** (lo que pide el usuario que se encienda o apague «en bloque»): `temas/indice.json` → `apagados` (lista de ids) y `apagadosSello` (ISO). B4T14 (IV.12, nuevo) se añadió apagado sin cambiar el sello. Para encender o apagar temas a petición: editar `apagados` **y poner un `apagadosSello` nuevo** (así se descartan los interruptores del usuario anteriores a ese sello y el cambio llega a todos sus dispositivos); no tocar el sello de los temas. Hoy: todos apagados salvo B1T01, B1T02, B1T03 (I.1 a I.3) y B2T01 (II.1) (5-10-2026). `temaEncendido`, `alternarTema`, `tarjetaTema` en `oposicion.html`.
 
 ## Marcar apartados como repasados
 
