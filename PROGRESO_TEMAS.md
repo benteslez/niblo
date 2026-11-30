@@ -58,6 +58,13 @@ Bloque III: - [x] III.8
 
 - [x] Normas del BOE descargadas de nuevo: coinciden bloque a bloque con las usadas.
 - [x] Epígrafes del hub = anexo VII de BOE-A-2025-26262 (los 58, literales).
+
+## Programa de 2026 (30-11-2026)
+
+- [x] Epígrafes del hub = anexo VII de BOE-A-2026-24839 (los 58, literales). IV.1 reúne los antiguos IV.1 y IV.2
+      (B4T01 con B4T02 dentro); IV.2-IV.11 = antiguos IV.3-IV.12; IV.12 nuevo (B4T14).
+- [ ] IV.12 (B4T14): sin desarrollar. Administración electrónica (antes en III.1) y asistentes de IA (materia nueva):
+      hace falta la fuente de la parte de IA (pedir al usuario).
 - [x] Tema I.2 cotejado con la API del BOE (LO 4/1981, LO 6/1984, LECrim, Ley 36/1985).
 - [x] Revisión de contenido de los 54 temas (fichas, guías, test, glosario, flashcards,
       cronología, cobertura del epígrafe, títulos y orden) y correcciones.

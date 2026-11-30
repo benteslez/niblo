@@ -32,9 +32,17 @@ ASIGNA = {("CE", "a139"): "B1T10", ("CE", "a9"): "B1T01", ("L22_2009", "preambul
 DESCARTA = {("B1T03", "CE", "a162"), ("B1T01", "CE", "tviii")}
 
 
+# Programa de 2026 (BOE-A-2026-24839): en el bloque IV los ids no siguen la numeración
+# (son los de 2025, para no perder progreso ni apuntes): IV.1 = B4T01 (con la antigua IV.2),
+# IV.2-IV.11 = B4T03-B4T12, IV.12 = B4T14 (nuevo), IV.13 = B4T13.
+ID_IV = {1: "B4T01", 12: "B4T14", 13: "B4T13"}
+
+
 def tema_id(cod):
     if not cod: return None
-    b, n = cod.split("."); return f"B{ROM[b]}T{int(n):02d}"
+    b, n = cod.split("."); n = int(n)
+    if b == "IV": return ID_IV.get(n, f"B4T{n + 1:02d}")
+    return f"B{ROM[b]}T{n:02d}"
 
 
 def cargar():
