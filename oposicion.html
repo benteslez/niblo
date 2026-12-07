@@ -1469,11 +1469,13 @@ p:has(> .pill-exa[data-ex]):hover .pill-exa, li:has(> .pill-exa[data-ex]):hover 
 .ce-band-r { font-size:12px; font-weight:700; opacity:.9; white-space:nowrap; }
 .ce-u-body { border-left:5px solid var(--c); padding-left:12px; margin-left:3px; }
 .ce-u .ce-u { margin:10px 0 0; }
-.ce-art { display:grid; grid-template-columns:210px minmax(0, 1fr); gap:4px 18px; padding:12px 0; border-top:1px solid var(--line-soft); }
+.ce-art { display:grid; grid-template-columns:250px minmax(0, 1fr); gap:4px 18px; padding:12px 0; border-top:1px solid var(--line-soft); }
 .ce-art:first-child { border-top:none; }
 .ce-marg { align-self:start; position:sticky; top:150px; }
 .ce-num { display:inline-block; background:var(--c); color:var(--ct); font-weight:800; font-size:13.5px; padding:2px 10px; border-radius:6px; }
-.ce-rub { display:block; margin-top:6px; font-weight:800; font-size:13px; line-height:1.3; color:color-mix(in srgb, var(--c) 76%, var(--text)); }
+/* Nombre del artículo como titular de periódico (petición del usuario, 7-12-2026): serif negrita, grande y de interlineado prieto */
+.ce-rub { display:block; margin-top:8px; font-family:Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Times New Roman", serif; font-weight:800;
+  font-size:calc(24px * var(--ce-k, 1)); line-height:1.08; letter-spacing:-.018em; color:color-mix(in srgb, var(--c) 30%, var(--text)); text-wrap:balance; hyphens:manual; }
 .ce-rub.propio { font-style:italic; font-weight:700; }
 .ce-txt p { margin:0 0 6px; font-size:calc(15px * var(--ce-k, 1)); line-height:1.6; }
 .ce-txt p.ce-li { margin-left:18px; }
@@ -1511,7 +1513,7 @@ mark.m103-lo { background:#f9a8d4; color:#500724; border-radius:3px; padding:0 2
 @media (max-width:760px) {
   .ce-art { grid-template-columns:1fr; }
   .ce-marg { position:static; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
-  .ce-rub { margin-top:0; }
+  .ce-rub { margin-top:2px; flex-basis:100%; font-size:calc(22px * var(--ce-k, 1)); }
   .ce-u-body { padding-left:8px; }
   .ce-nav { top:60px; }
 }
@@ -2244,7 +2246,7 @@ function semaforo(t) {
    publicados en el mismo dominio (github.io comparte origen entre repos).
    ====================================================================== */
 const KEY_AJUSTES_V1 = "gestion_hub_ajustes_v1";   // progreso antiguo (por posición); se migra
-const BUILD_ID = "437";   // = CACHE_NAME de sw.js (súbelos juntos); se ve al pie del inicio para saber qué versión está cargada
+const BUILD_ID = "438";   // = CACHE_NAME de sw.js (súbelos juntos); se ve al pie del inicio para saber qué versión está cargada
 const KEY_PROG    = "gestion_hub_progreso_v2:";     // + uid | "local"
 const KEY_PEND    = "gestion_hub_pendientes_v1";    // { temas:{id:1}, prog:{"uid|clave":1} }
 const KEY_BORR    = "gestion_hub_borrados_v1";      // { id: ms } temas quitados, hasta subirlos
