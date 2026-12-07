@@ -77,6 +77,45 @@ mark { background:#fde68a; color:inherit; border-radius:3px; padding:0 2px; }
 .cem-pila { display:flex; flex-wrap:wrap; gap:8px; }
 @media (max-width:600px) { .cem-kpis { grid-template-columns:1fr; } .cem-big { font-size:calc(24px * var(--ce-k, 1)); } }
 
+/* Memorizar: tarjeta tipo flashcard (petición del usuario, 7-12-2026). Color neutro hasta revelar (no da pistas del título); al revelar, el del título o capítulo. */
+.cem-card { max-width:680px; margin:10px auto; padding:0 !important; overflow:hidden; border-radius:22px; border:1px solid color-mix(in srgb, var(--mc, #2563eb) 22%, var(--line, rgba(128,128,128,.3)));
+  background:var(--bg-elev, #fff); box-shadow:0 18px 40px -18px rgba(15,23,42,.35), 0 2px 6px rgba(15,23,42,.06); transition:border-color .25s ease; }
+.cem-card::before { content:""; display:block; height:6px; background:linear-gradient(90deg, var(--mc, #2563eb), color-mix(in srgb, var(--mc, #2563eb) 35%, transparent)); }
+.cem-card .q-meta { padding:12px 18px 0; margin:0; font-size:13px; }
+.cem-card .q-meta .tag.acc { background:color-mix(in srgb, var(--mc, #2563eb) 14%, transparent); color:var(--mc, #2563eb); border:0; font-weight:700; }
+.cem-card .cem-cuerpo { padding:8px 20px 2px; }
+.cem-face { min-height:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:4px; margin:8px 0 10px; padding:28px 20px; border-radius:18px;
+  background:radial-gradient(130% 90% at 50% 0%, color-mix(in srgb, var(--mc, #2563eb) 13%, transparent), transparent 70%), color-mix(in srgb, var(--mc, #2563eb) 4%, var(--bg-elev, #fff));
+  border:1px solid color-mix(in srgb, var(--mc, #2563eb) 18%, transparent); }
+.cem-face.txt { align-items:stretch; text-align:left; justify-content:flex-start; min-height:0; padding:20px 22px; }
+.cem-face.txt .cem-big { text-align:left; }
+.cem-face .cem-big { margin:0 0 6px; color:var(--mc, #2563eb); letter-spacing:-.02em; line-height:1.15; }
+.cem-face > p.muted { margin:0; font-size:15px; }
+.cem-face textarea { width:100%; box-sizing:border-box; border-radius:12px; }
+.cem-card .cem-dorso { margin:0 0 10px; padding:14px 16px; border:1px solid color-mix(in srgb, var(--mc, #2563eb) 28%, transparent); border-radius:14px;
+  background:color-mix(in srgb, var(--mc, #2563eb) 8%, var(--bg-elev, #fff)); animation:cem-in .25s ease-out; }
+.cem-card .cem-dorso .cem-resp { margin:0 0 4px; color:var(--mc, #2563eb); }
+.cem-card .cem-dorso p:last-child { margin-bottom:0; }
+@keyframes cem-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+.cem-card .cem-acc { padding:0 20px; margin-top:6px !important; }
+.cem-card .cem-acc .srs-r { flex:1 1 0; min-width:0; border-radius:14px; padding:10px 8px; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.cem-card .cem-acc #cs-rev { min-width:min(260px, 100%); border-radius:999px; padding:11px 22px; font-size:15px; }
+.cem-card .cem-pie { padding:0 20px 14px; }
+.cem-card > .bar { margin:10px 20px 0 !important; height:6px; border-radius:999px; background:color-mix(in srgb, var(--mc, #2563eb) 12%, transparent); overflow:hidden; }
+.cem-card > .bar > div { background:var(--mc, #2563eb); border-radius:999px; }
+@media (max-width:600px) {
+  .cem-card { border-radius:18px; margin:6px auto; }
+  .cem-card .q-meta { padding:10px 12px 0; } .cem-card .cem-cuerpo { padding:6px 12px 2px; }
+  .cem-face { min-height:180px; padding:22px 14px; border-radius:14px; } .cem-face.txt { padding:16px 14px; }
+  .cem-card .cem-acc { padding:0 12px; gap:6px !important; } .cem-card .cem-acc .srs-r { padding:9px 4px; font-size:13px; }
+  .cem-card .cem-pie { padding:0 12px 12px; }
+  .cem-card > .bar { margin:8px 12px 0 !important; }
+  .cem-card .q-meta { flex-wrap:nowrap; } .cem-card .q-meta .tags { flex-wrap:nowrap; gap:4px; }
+  .cem-card .q-meta .tag.acc { font-size:11px; padding:3px 7px; } .cem-card .q-meta .btn-sm { padding:4px 8px; }
+  .cem-pc-tx { display:none; }
+}
+.cem-pc .cem-card { border-radius:22px; margin:0; } .cem-pc .cem-face { flex:1 0 auto; }
+
 /* Memorizar a pantalla completa */
 .cem-cuerpo { min-height:0; }
 .cem-pc .real-full-in { height:100%; max-width:760px; display:flex; flex-direction:column; padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
@@ -2205,7 +2244,7 @@ function semaforo(t) {
    publicados en el mismo dominio (github.io comparte origen entre repos).
    ====================================================================== */
 const KEY_AJUSTES_V1 = "gestion_hub_ajustes_v1";   // progreso antiguo (por posición); se migra
-const BUILD_ID = "436";   // = CACHE_NAME de sw.js (súbelos juntos); se ve al pie del inicio para saber qué versión está cargada
+const BUILD_ID = "437";   // = CACHE_NAME de sw.js (súbelos juntos); se ve al pie del inicio para saber qué versión está cargada
 const KEY_PROG    = "gestion_hub_progreso_v2:";     // + uid | "local"
 const KEY_PEND    = "gestion_hub_pendientes_v1";    // { temas:{id:1}, prog:{"uid|clave":1} }
 const KEY_BORR    = "gestion_hub_borrados_v1";      // { id: ms } temas quitados, hasta subirlos
@@ -7454,7 +7493,7 @@ function cemSesionPintar(c) {
   }
   const n = it.n, l = it.l, e = cemEtq(n), etapa = l === "x" ? cemEtapa(it) : -1;
   const dir = it._dir == null ? (it._dir = l === "t" && Math.random() < 0.5 ? "inv" : "dir") : it._dir;
-  const cab = `<div class="q-meta"><span>${Math.min(S.i + 1, S.cola.length)} / ${S.cola.length}</span><span class="tags"><span class="tag acc">${CEM_NIV[l].ico} ${CEM_NIV[l].n}</span>${l === "x" ? `<span class="tag">${ETAPAS[etapa]}</span>` : ""}<button class="btn btn-sm" data-ce-fs="-10" title="Texto más pequeño" aria-label="Texto más pequeño">A−</button><button class="btn btn-sm" data-ce-fs="10" title="Texto más grande" aria-label="Texto más grande">A+</button><button class="btn btn-sm" id="cs-pc" title="${CEM.cfg.pc ? "Salir de la pantalla completa" : "Practicar a pantalla completa"}">${CEM.cfg.pc ? "✕ Cerrar" : "⛶ Pantalla completa"}</button></span></div><div class="bar" style="flex:none;min-width:0;margin:0 0 10px"><div style="width:${(S.i / Math.max(1, S.cola.length) * 100).toFixed(0)}%"></div></div>`;
+  const cab = `<div class="q-meta"><span>${Math.min(S.i + 1, S.cola.length)} / ${S.cola.length}</span><span class="tags"><span class="tag acc">${CEM_NIV[l].ico} ${CEM_NIV[l].n}</span>${l === "x" ? `<span class="tag">${ETAPAS[etapa]}</span>` : ""}<button class="btn btn-sm" data-ce-fs="-10" title="Texto más pequeño" aria-label="Texto más pequeño">A−</button><button class="btn btn-sm" data-ce-fs="10" title="Texto más grande" aria-label="Texto más grande">A+</button><button class="btn btn-sm" id="cs-pc" title="${CEM.cfg.pc ? "Salir de la pantalla completa" : "Practicar a pantalla completa"}">${CEM.cfg.pc ? "✕<span class=\"cem-pc-tx\"> Cerrar</span>" : "⛶<span class=\"cem-pc-tx\"> Pantalla completa</span>"}</button></span></div><div class="bar" style="flex:none;min-width:0;margin:0 0 10px"><div style="width:${(S.i / Math.max(1, S.cola.length) * 100).toFixed(0)}%"></div></div>`;
   let frente = "", dorso = "", extra = "";
   if (l === "u") { frente = `<div class="cem-big">Artículo ${n}</div><p class="muted">¿En qué título, capítulo y sección está?</p>`; dorso = `<p class="cem-resp">${esc(cemUbic(n))}</p><p class="muted">${esc(rangoU(CE_UNI[CE_ART[n].key]))} · <small>${esc(e.t)}</small></p>`; }
   else if (l === "t") { frente = dir === "dir" ? `<div class="cem-big">Artículo ${n}</div><p class="muted">¿De qué va?</p>` : `<div class="cem-big" style="--b:20px">${esc(e.t)}</div><p class="muted">¿Qué artículo es?</p>`; dorso = dir === "dir" ? `<p class="cem-resp">${esc(e.t)}</p><p class="muted"><small>${e.propio ? "etiqueta propia" : "guía M101"}</small></p>` : `<p class="cem-resp">Artículo ${n}</p><p class="muted"><small>${esc(cemUbic(n))}</small></p>`; }
@@ -7463,9 +7502,9 @@ function cemSesionPintar(c) {
   const sug = it._cmp ? (it._cmp.ratio >= 0.97 ? 5 : it._cmp.ratio >= 0.85 ? 3 : 0) : null;
   const iv = q => ceSiguiente(cemSrs(n, l), q).i + " d";
   const mostrar = l === "x" && etapa === 3 ? `<button class="btn btn-primary" id="cs-rev">Comprobar</button>` : `<button class="btn btn-primary" id="cs-rev">Mostrar</button>`;
-  c.innerHTML = `<div class="card cem-card">${cab}<div class="cem-cuerpo">${frente}${S.rev ? `<div class="cem-dorso">${dorso}</div>` : ""}</div>
+  c.innerHTML = `<div class="card cem-card ${S.rev ? "rev" : ""} niv-${l}" style="--mc:${S.rev ? ceColor(CE_ART[n].key) : "var(--accent,#2563eb)"}">${cab}<div class="cem-cuerpo"><div class="cem-face ${l === "x" ? "txt" : ""}">${frente}</div>${S.rev ? `<div class="cem-dorso">${dorso}</div>` : ""}</div>
     <div class="btn-row cem-acc" style="justify-content:center;margin-top:14px;gap:8px">${S.rev ? `<button class="btn srs-r no ${sug === 0 ? "sug" : ""}" data-cc="0"><span>✗ No la sabía</span><small>${iv(0)}</small></button><button class="btn srs-r mid ${sug === 3 ? "sug" : ""}" data-cc="3"><span>🤔 Dudando</span><small>${iv(3)}</small></button><button class="btn srs-r si ${sug === 5 ? "sug" : ""}" data-cc="5"><span>✓ La sabía</span><small>${iv(5)}</small></button>` : mostrar}</div>
-    <div class="btn-row" style="justify-content:flex-end;margin-top:10px"><button class="btn btn-sm" id="cs-salir">Terminar</button></div></div>`;
+    <div class="btn-row cem-pie" style="justify-content:flex-end;margin-top:10px"><button class="btn btn-sm" id="cs-salir">Terminar</button></div></div>`;
   $id("cs-salir").addEventListener("click", () => { S.cola = S.cola.slice(0, S.i); cemSesion(c); });
   $id("cs-pc").addEventListener("click", () => { const ta = $id("cs-ta"); if (ta) it._ta = ta.value; CEM.cfg.pc = !CEM.cfg.pc; cemGuardarCfg(); cemSesion($id("cem-cuerpo") || c); });
   const rev = $id("cs-rev");
