@@ -1539,7 +1539,15 @@ mark.m103-lo { background:#f9a8d4; color:#500724; border-radius:3px; padding:0 2
 .ce-card[data-dir]::after { position:absolute; top:22px; padding:6px 14px; border-radius:12px; font-weight:800; font-size:16px; color:#fff; z-index:2; pointer-events:none; }
 .ce-card[data-dir="si"]::after { content:"✓ La sabía"; right:18px; background:var(--ok); transform:rotate(6deg); }
 .ce-card[data-dir="no"]::after { content:"✗ No la sabía"; left:18px; background:var(--hot); transform:rotate(-6deg); }
-.ce-card[data-dir="dude"]::after { content:"🤔 Dudé"; left:50%; top:16px; background:var(--warn); transform:translateX(-50%); }
+.ce-card[data-dir="dude"]::after { content:"🤔 Dudé"; left:50%; top:16px; background:#ea580c; transform:translateX(-50%); }
+/* Al deslizar o pulsar las flechas, la tarjeta se tiñe: → verde, ← rojo, ↑ naranja */
+.ce-card[data-dir] { position:relative; }
+.ce-card[data-dir] .ce-cara { transition:background-color .15s ease, color .15s ease; }
+.ce-card[data-dir="si"] .ce-cara { background:#15803d !important; color:#fff !important; }
+.ce-card[data-dir="no"] .ce-cara { background:#dc2626 !important; color:#fff !important; }
+.ce-card[data-dir="dude"] .ce-cara { background:#ea580c !important; color:#fff !important; box-shadow:0 0 0 4px #ea580c, var(--sh-2); }
+.ce-card[data-dir] .ce-cara * { color:inherit !important; }
+.srs-r.pulsado { transform:scale(1.06); box-shadow:0 0 0 3px currentColor; }
 .ce-desliz-hint { text-align:center; font-size:12.5px; margin-top:6px; }
 .ce-card.rev .ce-hint-rev { display:block; }
 .ce-hint kbd, .srs-teclas kbd { font:inherit; font-size:11px; padding:1px 5px; border:1px solid var(--line); border-radius:4px; background:var(--bg-elev); }
@@ -2197,7 +2205,7 @@ function semaforo(t) {
    publicados en el mismo dominio (github.io comparte origen entre repos).
    ====================================================================== */
 const KEY_AJUSTES_V1 = "gestion_hub_ajustes_v1";   // progreso antiguo (por posición); se migra
-const BUILD_ID = "435";   // = CACHE_NAME de sw.js (súbelos juntos); se ve al pie del inicio para saber qué versión está cargada
+const BUILD_ID = "436";   // = CACHE_NAME de sw.js (súbelos juntos); se ve al pie del inicio para saber qué versión está cargada
 const KEY_PROG    = "gestion_hub_progreso_v2:";     // + uid | "local"
 const KEY_PEND    = "gestion_hub_pendientes_v1";    // { temas:{id:1}, prog:{"uid|clave":1} }
 const KEY_BORR    = "gestion_hub_borrados_v1";      // { id: ms } temas quitados, hasta subirlos
@@ -3330,7 +3338,7 @@ function renderBloque(code, hub) {
     ${code === "B1" ? `<div class="ce-botones">
       <button class="dash-card" data-ir="#/ce/texto"><span class="dash-ico" aria-hidden="true">📜</span><span><span class="dash-t">Constitución Española</span><span class="dash-d">Texto completo y literal del BOE, con epígrafes y un color por título</span></span></button>
       <button class="dash-card" data-ir="#/ce/organigrama"><span class="dash-ico" aria-hidden="true">🗺</span><span><span class="dash-t">Organigrama</span><span class="dash-d">Partes, títulos, capítulos y secciones de un vistazo</span></span></button>
-      <button class="dash-card real" data-ir="#/ce/test"><span class="dash-ico" aria-hidden="true">🧭</span><span><span class="dash-t">Test Constitución</span><span class="dash-d">Repaso espaciado de los artículos 1 a 55</span></span></button>
+      <button class="dash-card real" data-ir="#/ce/test"><span class="dash-ico" aria-hidden="true">🧭</span><span><span class="dash-t">Test Constitución</span><span class="dash-d">Repaso espaciado de los artículos 1 a 169</span></span></button>
     </div>` : ""}
     <div class="seg" role="tablist">
       <button role="tab" class="${hub ? "" : "on"}" data-ir="#/bloque/${code}">📚 Temas</button>
@@ -7828,17 +7836,17 @@ function ceCalificar(n, cal) {
   marcarProg("CEQ:" + n, cal >= 3, { r:nx.r, i:nx.i, e:nx.e, l:nx.l, rs:nx.rs, lr:hoyISO(), nx:masDias(nx.i), h });
   return nx.i;
 }
-const CE_TEST_HASTA = 55;
+const CE_TEST_HASTA = 169;   // toda la Constitución (arts. 1 a 169)
 const CE_QUE = [
   { id:"hoy", txt:"🔄 Las que tocan hoy", d:"Rebeldes, repasos vencidos y nuevas" },
-  { id:"todos", txt:"📚 Todas", d:"Los artículos 1 a 55, sin mirar el repaso" },
+  { id:"todos", txt:"📚 Todas", d:"Los artículos 1 a 169, sin mirar el repaso" },
   { id:"nuevas", txt:"🆕 Nuevas", d:"Las que aún no has repasado" },
   { id:"reb", txt:"🔥 Rebeldes", d:"Con 3 fallos o más y sin dos aciertos seguidos" },
   { id:"azar", txt:"🎲 Aleatorio", d:"Artículos al azar, sin mirar el repaso" }
 ];
-const ceUnidadesTest = () => ["P", "I", "I.1", "I.2", "I.2.1", "I.2.2", "I.3", "I.4", "I.5"].filter(k => CE_UNI[k]);
+const ceUnidadesTest = () => Object.keys(CE_UNI);   // títulos, capítulos y secciones, en el orden de la Constitución
 const ceEtiquetaU = k => CE_UNI[k].k === "Título preliminar" ? "Prel." : CE_UNI[k].k.replace("Capítulo ", "Cap. ").replace("Título ", "Tít. ").replace("Sección ", "Secc. ");
-/** Artículos 1-55 que cumplen la selección (sin ordenar ni recortar). */
+/** Artículos 1-169 que cumplen la selección (sin ordenar ni recortar). */
 function ceSeleccion(cfg) {
   const us = cfg.unidades || [];
   const out = [];
@@ -7873,7 +7881,7 @@ function ceVerTest(c) {
     </div>
     <section class="card">
       <h3 style="margin:0 0 6px">🧭 Test Constitución</h3>
-      <p class="pl-nota">Repaso espaciado de los artículos <b>1 a 55</b>: te sale el número; pulsa para ver de qué trata (su título, con el color de su título o capítulo) y «Ver artículo» gira la tarjeta y muestra el texto literal. Lo que aciertas seguro sale cada vez más tarde; lo que fallas vuelve en la misma sesión. Eliges qué estudiar y se abre en <b>pantalla completa</b>.</p>
+      <p class="pl-nota">Repaso espaciado de <b>toda la Constitución</b> (artículos 1 a 169): te sale el número; pulsa para ver de qué trata (su título, con el color de su título o capítulo) y «Ver artículo» gira la tarjeta y muestra el texto literal. Lo que aciertas seguro sale cada vez más tarde; lo que fallas vuelve en la misma sesión. Eliges qué estudiar y se abre en <b>pantalla completa</b>.</p>
       <button class="btn btn-primary" id="ce-elegir" type="button">Elegir qué estudiar y empezar →</button>
     </section>`;
   document.getElementById("ce-elegir").addEventListener("click", ceAbrirSeleccion);
@@ -7969,7 +7977,7 @@ function cePintarSesion(c) {
       <button class="btn srs-r si" data-q="5"><span class="ic" aria-hidden="true">✓</span><span class="tx">La sabía</span><small>${intv(5)}</small></button>
     </div>
     ${desliz ? `<div class="ce-desliz-hint muted">← <b>no</b> la sabes · <b>sí</b> →  · ↑ <b>dudé</b></div>` : ""}
-    <div class="srs-teclas muted" style="margin-top:8px"><kbd>espacio</kbd> ver · <kbd>V</kbd> ver artículo · ${desliz ? `<kbd>←</kbd> no · <kbd>→</kbd> sí · <kbd>↑</kbd> dudé · ` : ""}<kbd>1</kbd> no · <kbd>2</kbd> dudé · <kbd>3</kbd> sí · <kbd>Esc</kbd> salir</div>` :
+    <div class="srs-teclas muted" style="margin-top:8px"><kbd>espacio</kbd> ver · <kbd>V</kbd> ver artículo · <kbd>←</kbd> no · <kbd>→</kbd> sí · <kbd>↑</kbd> dudé · <kbd>1</kbd> no · <kbd>2</kbd> dudé · <kbd>3</kbd> sí · <kbd>Esc</kbd> salir</div>` :
     `<div class="empty"><div class="ico">🏆</div><h3>¡Sesión terminada!</h3><p>Has repasado ${plural(CT.hechas, "artículo")}.</p><button class="btn btn-primary" id="ce-fin" type="button">Volver al test</button></div>`;
   c.innerHTML = barra + cara;
   document.getElementById("ce-salir").addEventListener("click", ceSalirSesion);
@@ -7981,6 +7989,13 @@ function cePintarSesion(c) {
     if (e.key === " ") { e.preventDefault(); if (!CT.rev) revelar(); else girar(); }
     else if (e.key === "v" || e.key === "V") girar();
     else if (desliz && (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowUp")) { e.preventDefault(); sacar(e.key === "ArrowRight" ? "si" : e.key === "ArrowLeft" ? "no" : "dude"); }
+    else if (!desliz && (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowUp")) {   // SRS con botones: → verde (la sabía), ← rojo (no la sabía), ↑ naranja (dudé)
+      e.preventDefault(); if (!CT.rev) { revelar(); return; }
+      const card = document.getElementById("ce-card"); if (!card || card.dataset.dir) return;
+      const dir = e.key === "ArrowRight" ? "si" : e.key === "ArrowLeft" ? "no" : "dude", q = { si:5, dude:3, no:0 }[dir];
+      card.dataset.dir = dir; const b = c.querySelector(`[data-q="${q}"]`); if (b) b.classList.add("pulsado");
+      setTimeout(() => calificarCE(c, q), 260);
+    }
     else if ((CT.rev || desliz) && "123".includes(e.key) && e.key) calificarCE(c, [0, 3, 5]["123".indexOf(e.key)]);
   };
   document.removeEventListener("keydown", CT._k); CT._k = tecla; document.addEventListener("keydown", CT._k);
