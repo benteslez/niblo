@@ -9,7 +9,7 @@
    error. Con once versiones en dos dias eso es justo lo que pasaba. El
    documento vive en CACHE_DOC, que no se borra nunca.
 */
-const CACHE_NAME = "niblo-v436";  // Test Constitución: arts. 1 a 169 y flechas con color
+const CACHE_NAME = "niblo-v437";  // Memorizar: tarjeta tipo flashcard
 const CACHE_DOC  = "niblo-doc";   // el documento; estable entre versiones
 const ASSETS_ESTATICOS = [
   "./manrope.woff2",
